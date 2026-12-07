@@ -9,7 +9,9 @@
   Quelle "Default Signage"). Liegt neben TeamsRoom.png auf assets.hoenlemedical.com.
   Die Beschilderung erwartet eine Webseite; die PNG-Adresse direkt ergab am
   04.11.2026 "Page not found" am Gerät.
-  Bild tauschen: nur TeamsRoom-4k.png ersetzen (3840x2160). Die Seite skaliert es auf jede
+  Bild tauschen: nur TeamsRoom-4k.png ersetzen (3840x2160).
+  Weihnachten: vom 1. Dezember bis 6. Januar zeigt die Seite automatisch
+  TeamsRoom-Weihnachten-4k.png (Bausatz: hoenle-skripte/signatur-weihnachten/teamsraum.py). Die Seite skaliert es auf jede
   Anzeige; ein direkt verlinktes Bild zeigt Teams in Originalgroesse, ein 4K-Bild waere
   auf einem 1080p-Schirm angeschnitten. Die Seite laedt es stuendlich neu.
 -->
@@ -21,9 +23,19 @@
 <body>
 <img id="bild" src="TeamsRoom-4k.png" alt="">
 <script>
-  // Stuendlich neu laden, damit ein getauschtes Bild ohne Neustart ankommt
+  // 1. Dezember bis 6. Januar: Weihnachtsmotiv, sonst das Logo
+  function bildFuerHeute() {
+    var d = new Date(), m = d.getMonth(), t = d.getDate();
+    var weihnachten = m === 11 || (m === 0 && t <= 6);
+    return weihnachten ? 'TeamsRoom-Weihnachten-4k.png' : 'TeamsRoom-4k.png';
+  }
+  var bild = document.getElementById('bild');
+  // Faellt das Weihnachtsbild aus (noch nicht hochgeladen), zurueck zum Logo
+  bild.onerror = function () { if (bild.src.indexOf('TeamsRoom-4k.png') < 0) bild.src = 'TeamsRoom-4k.png'; };
+  bild.src = bildFuerHeute();
+  // Stuendlich neu laden, damit ein getauschtes Bild oder der Saisonwechsel ohne Neustart ankommt
   setInterval(function () {
-    document.getElementById('bild').src = 'TeamsRoom-4k.png?t=' + Date.now();
+    bild.src = bildFuerHeute() + '?t=' + Date.now();
   }, 3600000);
 </script>
 </body>
