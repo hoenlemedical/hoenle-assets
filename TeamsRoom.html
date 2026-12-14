@@ -23,20 +23,77 @@
 <body>
 <img id="bild" src="TeamsRoom-4k.png" alt="">
 <script>
-  // 1. Dezember bis 6. Januar: Weihnachtsmotiv, sonst das Logo
-  function bildFuerHeute() {
-    var d = new Date(), m = d.getMonth(), t = d.getDate();
-    var weihnachten = m === 11 || (m === 0 && t <= 6);
-    return weihnachten ? 'TeamsRoom-Weihnachten-4k.png' : 'TeamsRoom-4k.png';
+  /* Kalender der Beschilderung (Starnberg, bayerische Feiertage):
+     - Betriebsruhe Weihnachten 24.12.–3.1.: Motive aus teamsraum/ wechseln alle 3 Minuten
+     - Betriebsruhe Ostern Gruendonnerstag–Ostermontag: Ostermotive wechseln
+     - Feiertage: eigenes Motiv von zwei Tagen vorher bis zum Feiertag
+     - sonst 1.12.–23.12. das Weihnachtsbild, uebriges Jahr das Logo
+     Vorschau fuer einen Tag: TeamsRoom.html?datum=2027-05-01
+     Motive: hoenle-skripte/signatur-weihnachten/teamsraum_motive.py */
+  var LOGO = 'TeamsRoom-4k.png', WEIHNACHTSBILD = 'TeamsRoom-Weihnachten-4k.png', WECHSEL = 180000;
+  var WEIHNACHTEN = ['roehren', 'nacht', 'lager', 'schneeball', 'team', 'schlitten', 'schrauben',
+                     '3d-glas', 'karton', '3d-liste', 'leiter', '3d-baum']
+                     .map(function (n) { return 'teamsraum/weihnachten-' + n + '.jpg'; }).concat([WEIHNACHTSBILD]);
+  var OSTERN = ['suche', 'faerben', 'nest'].map(function (n) { return 'teamsraum/ostern-' + n + '.jpg'; });
+
+  function heute() {
+    var p = /[?&]datum=(\d{4})-(\d{2})-(\d{2})/.exec(location.search);
+    var d = p ? new Date(+p[1], +p[2] - 1, +p[3], new Date().getHours(), new Date().getMinutes()) : new Date();
+    d.setHours(12, 0, 0, 0); return d;
   }
-  var bild = document.getElementById('bild');
-  // Faellt das Weihnachtsbild aus (noch nicht hochgeladen), zurueck zum Logo
-  bild.onerror = function () { if (bild.src.indexOf('TeamsRoom-4k.png') < 0) bild.src = 'TeamsRoom-4k.png'; };
-  bild.src = bildFuerHeute();
-  // Stuendlich neu laden, damit ein getauschtes Bild oder der Saisonwechsel ohne Neustart ankommt
+  function ostersonntag(j) {           // Gausssche Osterformel (gregorianisch)
+    var a = j % 19, b = Math.floor(j / 100), c = j % 100, d = Math.floor(b / 4), e = b % 4,
+        f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+        i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+        mo = Math.floor((h + l - 7 * m + 114) / 31), ta = (h + l - 7 * m + 114) % 31 + 1;
+    return new Date(j, mo - 1, ta, 12);
+  }
+  function plus(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function tage(a, b) { return Math.round((b - a) / 86400000); }   // b - a in Tagen
+
+  function motive(d) {
+    var j = d.getFullYear(), m = d.getMonth() + 1, t = d.getDate();
+    if ((m === 12 && t >= 24) || (m === 1 && t <= 3)) {
+      var neujahr = 'teamsraum/feiertag-neujahr.jpg';
+      return (m === 12 && t >= 30) || (m === 1 && t === 1) ? [neujahr].concat(WEIHNACHTEN) : WEIHNACHTEN;
+    }
+    var os = ostersonntag(j), bisOstern = tage(d, os);
+    if (bisOstern <= 3 && bisOstern >= -1) return OSTERN;                    // Gruendonnerstag–Ostermontag
+    if (bisOstern <= 6 && bisOstern > 3) return [OSTERN[0]];                 // die Tage davor: Eiersuche
+    var feiertage = [
+      [new Date(j, 0, 6, 12), 'dreikoenig'], [new Date(j, 4, 1, 12), 'maifeiertag'],
+      [plus(os, 39), 'himmelfahrt'], [plus(os, 50), 'pfingsten'], [plus(os, 60), 'fronleichnam'],
+      [new Date(j, 7, 15, 12), 'sommer'], [new Date(j, 9, 3, 12), 'einheit'], [new Date(j, 10, 1, 12), 'allerheiligen']
+    ];
+    for (var i = 0; i < feiertage.length; i++) {
+      var vor = tage(d, feiertage[i][0]);
+      if (vor >= 0 && vor <= 2) return ['teamsraum/feiertag-' + feiertage[i][1] + '.jpg'];
+    }
+    if (m === 12) return [WEIHNACHTSBILD];
+    return [LOGO];
+  }
+
+  var bild = document.getElementById('bild'), liste = [], pos = 0;
+  // Fehlt ein Motiv auf dem Server, zum naechsten springen; zuletzt das Logo
+  bild.onerror = function () {
+    liste.splice(pos, 1);
+    if (liste.length) { pos = pos % liste.length; bild.src = liste[pos]; }
+    else if (bild.src.indexOf(LOGO) < 0) bild.src = LOGO;
+  };
+  function laden() {
+    liste = motive(heute());
+    // Reihenfolge je Tag gleich, aber jeden Tag anders beginnen
+    pos = heute().getDate() % liste.length;
+    bild.src = liste[pos] + '?t=' + Math.floor(Date.now() / 3600000);
+  }
+  laden();
   setInterval(function () {
-    bild.src = bildFuerHeute() + '?t=' + Date.now();
-  }, 3600000);
+    if (liste.length < 2) return;
+    pos = (pos + 1) % liste.length;
+    bild.src = liste[pos] + '?t=' + Math.floor(Date.now() / 3600000);
+  }, WECHSEL);
+  // Stuendlich neu bestimmen, damit Tageswechsel und getauschte Bilder ohne Neustart ankommen
+  setInterval(laden, 3600000);
 </script>
 </body>
 </html>
