@@ -6,6 +6,8 @@ Bilder rund um das Logo der Hoenle Medical GmbH: Hintergründe für Mac, Teams, 
 
 Saisonbild für die CodeTwo-Signatur im Dezember, 3600 × 1080 px, transparent, im Signaturfeld etwa 450 px breit. 2026 im Einsatz: `HM-Weihnachten-3-christbaumkugel.png`. Bausatz (Skripte, freigestellte Figuren aus Adobe Stock 36262930) im privaten Repo `hoenle-skripte` unter `signatur-weihnachten/` – die Figuren gehören nicht einzeln in dieses öffentliche Repo.
 
+**Autoresponder Inventur/Betriebsruhe:** `HM-Autoresponder-Inventur-2026.png` (1240 × 689 px, in der Mail 620 px breit) – sprachfreier Comic aus dem Röhrenlager, Bausatz `hoenle-skripte/signatur-weihnachten/produktion.py` (Szene `roehren`). Die Mailvorlage bindet das Bild über die Raw-URL von GitHub ein.
+
 ## Teams-Raum (Beschilderung)
 
 `TeamsRoom.html` ist die Quelle für die digitale Beschilderung im Teams-Raum Starnberg
