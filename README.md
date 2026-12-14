@@ -8,6 +8,10 @@ Saisonbild für die CodeTwo-Signatur im Dezember, 3600 × 1080 px, transparent, 
 
 **Autoresponder Inventur/Betriebsruhe:** `HM-Autoresponder-Inventur-2026.png` (1240 × 641 px, in der Mail 620 px breit) – sprachfreier Comic aus dem Röhrenlager, Bausatz `hoenle-skripte/signatur-weihnachten/produktion.py` (Szene `roehren`). Die Mailvorlage bindet das Bild über die Raw-URL von GitHub ein.
 
+## email/icons
+
+Kleine Comic-Symbole (96 × 96 px, in der Mail 18–24 px) als Ersatz für Emojis: CodeTwo zerlegt Emojis im HTML zu „��“. Tannenbaum, Herz, Uhr, Mütze, Stern, Warnung, Werkzeug, Telefon, Funkeln. Erzeugt mit `hoenle-skripte/signatur-weihnachten/icons.py`.
+
 ## Teams-Raum (Beschilderung)
 
 `TeamsRoom.html` ist die Quelle für die digitale Beschilderung im Teams-Raum Starnberg
