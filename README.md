@@ -30,8 +30,10 @@ Die Seite zeigt `TeamsRoom-4k.png` (Logo, 3840 × 2160) bildschirmfüllend und l
   Tagen vorher bis zum Feiertag. Ostern rechnet die Seite selbst aus. Sonst das Logo.
   Fehlt ein Motiv auf dem Server, springt sie zum nächsten, zuletzt aufs Logo.
   **Vorschau eines Tages:** `TeamsRoom.html?datum=2027-05-01`.
-- **Motive** (3840 × 2160, JPG, sprachfrei): `teamsraum/weihnachten-*`, `ostern-*`, `feiertag-*`.
-  Bausatz: `hoenle-skripte/signatur-weihnachten/teamsraum_motive.py` (schreibt direkt hierher).
+- **Motive** (3840 × 2160, JPG, sprachfrei) im Stil des Alltagsbilds: Logo groß in der Mitte,
+  darunter der Strich mit Figuren und Geräten, oben Deko. `teamsraum/weihnachten-*`, `ostern-*`,
+  `feiertag-*`. Bausatz: `hoenle-skripte/signatur-weihnachten/teamsraum_logo.py`
+  (`python3 teamsraum_logo.py ~/Projekte/hoenle-assets/teamsraum`).
   Kalender und Jahreszahlen stehen im Bild – jedes Jahr neu erzeugen.
 - **Einbettung:** Teams lädt die Seite im iFrame; `.htaccess` erlaubt das per CSP
   `frame-ancestors`. Ohne den Header zeigt das Gerät „Page not found“.

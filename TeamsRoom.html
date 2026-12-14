@@ -29,12 +29,11 @@
      - Feiertage: eigenes Motiv von zwei Tagen vorher bis zum Feiertag
      - sonst 1.12.–23.12. das Weihnachtsbild, uebriges Jahr das Logo
      Vorschau fuer einen Tag: TeamsRoom.html?datum=2027-05-01
-     Motive: hoenle-skripte/signatur-weihnachten/teamsraum_motive.py */
+     Motive: hoenle-skripte/signatur-weihnachten/teamsraum_logo.py (Logo mittig, Szene auf dem Strich) */
   var LOGO = 'TeamsRoom-4k.png', WEIHNACHTSBILD = 'TeamsRoom-Weihnachten-4k.png', WECHSEL = 180000;
-  var WEIHNACHTEN = ['roehren', 'nacht', 'lager', 'schneeball', 'team', 'schlitten', 'schrauben',
-                     '3d-glas', 'karton', '3d-liste', 'leiter', '3d-baum']
+  var WEIHNACHTEN = ['roehren', 'lieferung', 'schneeball', 'werkbank', 'team']
                      .map(function (n) { return 'teamsraum/weihnachten-' + n + '.jpg'; }).concat([WEIHNACHTSBILD]);
-  var OSTERN = ['suche', 'faerben', 'nest'].map(function (n) { return 'teamsraum/ostern-' + n + '.jpg'; });
+  var OSTERN = ['suche', 'lackierstrasse', 'nest'].map(function (n) { return 'teamsraum/ostern-' + n + '.jpg'; });
 
   function heute() {
     var p = /[?&]datum=(\d{4})-(\d{2})-(\d{2})/.exec(location.search);
