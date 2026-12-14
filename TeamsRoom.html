@@ -18,10 +18,13 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #ebebeb; }
   img { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+  #anim { display: none; width: 100vw; height: 100vh; }
+  #anim svg { display: block; width: 100%; height: 100%; }
 </style>
 </head>
 <body>
 <img id="bild" src="TeamsRoom-4k.png" alt="">
+<div id="anim"></div>
 <script>
   /* Kalender der Beschilderung (Starnberg, bayerische Feiertage):
      - Betriebsruhe Weihnachten 24.12.–3.1.: Motive aus teamsraum/ wechseln alle 3 Minuten
@@ -29,7 +32,9 @@
      - Feiertage: eigenes Motiv von zwei Tagen vorher bis zum Feiertag
      - sonst 1.12.–23.12. das Weihnachtsbild, uebriges Jahr das Logo
      Vorschau fuer einen Tag: TeamsRoom.html?datum=2027-05-01
-     Motive: hoenle-skripte/signatur-weihnachten/teamsraum_logo.py (Logo mittig, Szene auf dem Strich) */
+     Motive: hoenle-skripte/signatur-weihnachten/teamsraum_logo.py (Logo mittig, Szene auf dem Strich)
+     Animiert: zu jedem teamsraum/<motiv>.jpg gibt es teamsraum/anim/<motiv>.svg (animiert.py) mit
+     dezenten CSS-Schleifen. Die Seite setzt das SVG inline ein; fehlt es, bleibt das JPG. */
   var LOGO = 'TeamsRoom-4k.png', WEIHNACHTSBILD = 'TeamsRoom-Weihnachten-4k.png', WECHSEL = 180000;
   var WEIHNACHTEN = ['roehren', 'lieferung', 'schneeball', 'werkbank', 'team']
                      .map(function (n) { return 'teamsraum/weihnachten-' + n + '.jpg'; }).concat([WEIHNACHTSBILD]);
@@ -72,24 +77,33 @@
     return [LOGO];
   }
 
-  var bild = document.getElementById('bild'), liste = [], pos = 0;
+  var bild = document.getElementById('bild'), anim = document.getElementById('anim'), liste = [], pos = 0;
+  function zeige(pfad) {
+    var stempel = '?t=' + Math.floor(Date.now() / 3600000);
+    var svg = /^teamsraum\/[^/]+\.jpg$/.test(pfad) ? pfad.replace('teamsraum/', 'teamsraum/anim/').replace(/\.jpg$/, '.svg') : '';
+    function alsBild() { anim.style.display = 'none'; anim.innerHTML = ''; bild.style.display = 'block'; bild.src = pfad + stempel; }
+    if (!svg || !window.fetch) { alsBild(); return; }
+    fetch(svg + stempel).then(function (r) { if (!r.ok) throw r.status; return r.text(); })
+      .then(function (t) { anim.innerHTML = t; anim.style.display = 'block'; bild.style.display = 'none'; })
+      .catch(alsBild);
+  }
   // Fehlt ein Motiv auf dem Server, zum naechsten springen; zuletzt das Logo
   bild.onerror = function () {
     liste.splice(pos, 1);
-    if (liste.length) { pos = pos % liste.length; bild.src = liste[pos]; }
+    if (liste.length) { pos = pos % liste.length; zeige(liste[pos]); }
     else if (bild.src.indexOf(LOGO) < 0) bild.src = LOGO;
   };
   function laden() {
     liste = motive(heute());
     // Reihenfolge je Tag gleich, aber jeden Tag anders beginnen
     pos = heute().getDate() % liste.length;
-    bild.src = liste[pos] + '?t=' + Math.floor(Date.now() / 3600000);
+    zeige(liste[pos]);
   }
   laden();
   setInterval(function () {
     if (liste.length < 2) return;
     pos = (pos + 1) % liste.length;
-    bild.src = liste[pos] + '?t=' + Math.floor(Date.now() / 3600000);
+    zeige(liste[pos]);
   }, WECHSEL);
   // Stuendlich neu bestimmen, damit Tageswechsel und getauschte Bilder ohne Neustart ankommen
   setInterval(laden, 3600000);

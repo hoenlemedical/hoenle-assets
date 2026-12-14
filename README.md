@@ -35,6 +35,12 @@ Die Seite zeigt `TeamsRoom-4k.png` (Logo, 3840 × 2160) bildschirmfüllend und l
   `feiertag-*`. Bausatz: `hoenle-skripte/signatur-weihnachten/teamsraum_logo.py`
   (`python3 teamsraum_logo.py ~/Projekte/hoenle-assets/teamsraum`).
   Kalender und Jahreszahlen stehen im Bild – jedes Jahr neu erzeugen.
+- **Animiert (seit 14.12.2026):** Zu jedem Motiv gibt es `teamsraum/anim/<motiv>.svg` mit dezenten
+  CSS-Schleifen (Schnee/Laub fällt, Kugeln und Eier pendeln, Figuren wippen, UV-Licht glimmt,
+  Feuerwerk pulsiert; das Logo bleibt ruhig). Die Seite setzt das SVG inline ein, fehlt es, zeigt sie
+  das JPG. Bilder darin liegen ausgelagert in `teamsraum/anim/bilder/`. Bausatz:
+  `hoenle-skripte/signatur-weihnachten/animiert.py`. Hochladen: Workflow „Teams-Raum-Motive
+  hochladen“ in hoenle-portals.
 - **Einbettung:** Teams lädt die Seite im iFrame; `.htaccess` erlaubt das per CSP
   `frame-ancestors`. Ohne den Header zeigt das Gerät „Page not found“.
 - **Deploy:** Ein Push lädt nichts hoch. Geänderte Dateien von Hand auf
