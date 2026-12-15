@@ -30,7 +30,7 @@
      - Betriebsruhe Weihnachten 24.12.–3.1.: Motive aus teamsraum/ wechseln alle 3 Minuten
      - Betriebsruhe Ostern Gruendonnerstag–Ostermontag: Ostermotive wechseln
      - Feiertage: eigenes Motiv von zwei Tagen vorher bis zum Feiertag
-     - sonst 1.12.–23.12. das Weihnachtsbild, uebriges Jahr das Logo
+     - Advent 1.12.–23.12.: dieselbe animierte Weihnachtsrotation, uebriges Jahr das Logo
      Vorschau fuer einen Tag: TeamsRoom.html?datum=2027-05-01
      Motive: hoenle-skripte/signatur-weihnachten/teamsraum_logo.py (Logo mittig, Szene auf dem Strich)
      Animiert: zu jedem teamsraum/<motiv>.jpg gibt es teamsraum/anim/<motiv>.svg (animiert.py) mit
@@ -73,7 +73,7 @@
       var vor = tage(d, feiertage[i][0]);
       if (vor >= 0 && vor <= 2) return ['teamsraum/feiertag-' + feiertage[i][1] + '.jpg'];
     }
-    if (m === 12) return [WEIHNACHTSBILD];
+    if (m === 12) return WEIHNACHTEN;                                         // Advent: dieselbe Rotation
     return [LOGO];
   }
 
