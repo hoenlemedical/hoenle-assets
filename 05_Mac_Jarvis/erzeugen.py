@@ -7,7 +7,7 @@ ergänzt um das Zeichen von J.A.R.V.I.S. (Ring, Skala, Segmente aus hoenle-jarvi
 Die Bilder sind Ausgaben dieses Skripts – nicht von Hand nachbessern. Braucht Pillow und rsvg-convert (Homebrew).
 Die Perle sitzt in den Vorlagen A/C bei (2565, 1128), Radius 688, in B bei (3232, 1095), Radius 713 (ausgemessen).
 """
-import math, subprocess, tempfile
+import math, random, subprocess, tempfile
 from pathlib import Path
 from PIL import Image
 
@@ -169,9 +169,106 @@ def entwurf_5():
     return b
 
 
+def grund(dunkel, frei=(), saat=7, dichte=230):
+    """Eigener Hintergrund für Fassungen, zu denen es keine Vorlage gibt: Verlauf und Netz im Stil des Hoenle-Sets.
+    frei: Kreise (cx, cy, r), in denen kein Netz liegt. Gleiche Saat = gleiches Netz."""
+    z = random.Random(saat)
+    punkte = []
+    while len(punkte) < dichte:
+        x, y = z.uniform(250, B - 250), z.uniform(180, H - 330)
+        # zur Mitte hin dichter, am Rand dünn – wie in den Vorlagen
+        if z.random() > 1.25 - math.hypot((x - B / 2) / (B / 2), (y - H / 2) / (H / 2)) and z.random() > 0.25:
+            continue
+        if any(math.hypot(x - cx, y - cy) < rr for cx, cy, rr in frei) or any(math.hypot(x - a, y - b) < 95 for a, b in punkte):
+            continue
+        punkte.append((x, y))
+    linien = set()
+    for i, (x, y) in enumerate(punkte):
+        nah = sorted(range(len(punkte)), key=lambda j: math.hypot(punkte[j][0] - x, punkte[j][1] - y))[1:z.choice((2, 3, 3, 4))]
+        for j in nah:
+            a, b_ = punkte[j]
+            if math.hypot(a - x, b_ - y) < 430 and not any(
+                    math.hypot((x + a) / 2 - cx, (y + b_) / 2 - cy) < rr for cx, cy, rr in frei):
+                linien.add((min(i, j), max(i, j)))
+    farbe, hof = ("#9fb4cc", "#9fb4cc") if dunkel else ("#6f7c90", "#6f7c90")
+    t = ['<g stroke="%s" stroke-width="2.4" opacity="%.2f">' % (farbe, 0.30 if dunkel else 0.28)]
+    t += ['<line x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f"/>' % (punkte[i] + punkte[j]) for i, j in sorted(linien)]
+    t.append('</g><g fill="%s">' % farbe)
+    for x, y in punkte:
+        rr = z.choice((7, 9, 9, 11, 14))
+        t.append('<circle cx="%.0f" cy="%.0f" r="%d" opacity="%.2f"/>' % (x, y, rr, z.uniform(0.45, 0.9)))
+        if z.random() < 0.09:
+            t.append('<circle cx="%.0f" cy="%.0f" r="%d" fill="none" stroke="%s" stroke-width="2.4" opacity="0.6"/>' % (x, y, rr + 16, hof))
+    t.append('</g>')
+    verlauf = (('<radialGradient id="bg" cx="0.5" cy="0.4" r="0.75"><stop offset="0" stop-color="#16345f"/>'
+                '<stop offset="0.6" stop-color="#0e2445"/><stop offset="1" stop-color="#071226"/></radialGradient>') if dunkel else
+               ('<radialGradient id="bg" cx="0.5" cy="0.4" r="0.75"><stop offset="0" stop-color="#f7f7f8"/>'
+                '<stop offset="1" stop-color="#e9eaec"/></radialGradient>'))
+    return ebene('<defs>%s</defs><rect width="%d" height="%d" fill="url(#bg)"/>%s' % (verlauf, B, H, "".join(t)))
+
+
+def kern(bild, cx, cy, radius):
+    k = perle(radius)
+    bild.alpha_composite(k, (round(cx - k.width / 2), round(cy - k.height / 2)))
+
+
+def entwurf_6():
+    """Dunkel: das vollständige Zeichen leuchtend, die Perle als Kern, Logo hell darunter."""
+    cx, cy, R = 2560, 1080, 660
+    b = grund(True, frei=[(cx, cy, R + 130), (cx, 2360, 620)], saat=11)
+    b.alpha_composite(ebene(zeichen(cx, cy, R, DUNKEL), 18))
+    kern(b, cx, cy, round(0.43 * R))
+    lg = logo("payoff_left", 250, hell_auf_dunkel=True)
+    b.alpha_composite(lg, ((B - lg.width) // 2, 2230))
+    b.alpha_composite(ebene(schrift(cx, cy + R + 200, "J.A.R.V.I.S.", 96, DUNKEL["schrift"], 44)))
+    return b
+
+
+def entwurf_7():
+    """Hell: Perle im Ring rechts, links das Logo groß und der Name – das helle Gegenstück zu Nr. 5."""
+    cx, cy, P = 3560, 1300, 560
+    b = grund(False, frei=[(cx, cy, 1.45 * P + 60), (1330, 1300, 1050)], saat=23)
+    b.alpha_composite(ebene(zeichen(cx, cy, 1.45 * P, LUFTIG, segmente=(1.13 / 1.45, 1.24 / 1.45))))
+    kern(b, cx, cy, P)
+    lg = logo("payoff_left", 430)
+    b.alpha_composite(lg, (480, 960))
+    b.alpha_composite(ebene('<line x1="490" y1="1500" x2="1250" y2="1500" stroke="%s" stroke-width="4" opacity="0.7"/>' % SILBER
+                            + schrift(486, 1640, "J.A.R.V.I.S.", 120, NAVY, 46, anker="start")
+                            + schrift(490, 1730, "MAC STUDIO", 48, SILBER, 28, anker="start")))
+    return b
+
+
+def entwurf_8():
+    """Dunkel, ruhig: nur ein feiner großer Ring im Hintergrund, in der Mitte beide Namen."""
+    cx, cy = 2560, 1300
+    b = grund(True, frei=[(cx, cy, 900)], saat=31, dichte=170)
+    leise = dict(DUNKEL, schein=False, segment_deckung=0.10)
+    b.alpha_composite(ebene('<g opacity="0.38">%s</g>' % zeichen(cx, cy, 1180, leise, segmente=(0.80, 0.86))))
+    lg = logo("payoff_left", 300, hell_auf_dunkel=True)
+    b.alpha_composite(lg, ((B - lg.width) // 2, cy - 330))
+    b.alpha_composite(ebene('<line x1="2260" y1="%d" x2="2860" y2="%d" stroke="#FFB648" stroke-width="5" stroke-linecap="round"/>' % (cy + 80, cy + 80)
+                            + schrift(cx, cy + 250, "J.A.R.V.I.S.", 130, DUNKEL["schrift"], 60)
+                            + schrift(cx, cy + 340, "MAC STUDIO", 46, DUNKEL["leise"], 30)))
+    return b
+
+
+def entwurf_9():
+    """Hell: das Zeichen sehr groß und rechts angeschnitten, die Perle als Kern, links das Logo."""
+    cx, cy, R = 4150, 1440, 1500
+    b = grund(False, frei=[(cx, cy, R + 80), (1150, 1440, 900)], saat=42, dichte=150)
+    b.alpha_composite(ebene(zeichen(cx, cy, R, LUFTIG)))
+    kern(b, cx, cy, round(0.43 * R))
+    lg = logo("payoff_left", 360)
+    b.alpha_composite(lg, (420, 1180))
+    b.alpha_composite(ebene(schrift(430, 1730, "J.A.R.V.I.S.", 104, NAVY, 44, anker="start")))
+    return b
+
+
 ENTWUERFE = [("Jarvis_Studio_1_Hell_Perle_im_Ring", entwurf_1), ("Jarvis_Studio_2_Dunkel_Perle_im_Ring", entwurf_2),
              ("Jarvis_Studio_3_Hell_Logo_mit_Signet", entwurf_3), ("Jarvis_Studio_4_Hell_Zeichen_mit_Perle", entwurf_4),
-             ("Jarvis_Studio_5_Dunkel_Perle_rechts", entwurf_5)]
+             ("Jarvis_Studio_5_Dunkel_Perle_rechts", entwurf_5), ("Jarvis_Studio_6_Dunkel_Zeichen_mit_Perle", entwurf_6),
+             ("Jarvis_Studio_7_Hell_Perle_rechts", entwurf_7), ("Jarvis_Studio_8_Dunkel_ruhig", entwurf_8),
+             ("Jarvis_Studio_9_Hell_Zeichen_angeschnitten", entwurf_9)]
 
 if __name__ == "__main__":
     klein = []
@@ -180,7 +277,9 @@ if __name__ == "__main__":
         bild.save(HIER / (name + ".png"), optimize=True)
         klein.append(bild.resize((1280, 720), Image.LANCZOS))
         print("erzeugt:", name)
-    bogen_ = Image.new("RGB", (1280 * 2 + 30, 720 * 3 + 60), "white")
+    bogen_ = Image.new("RGB", (1280 * 3 + 40, 720 * 3 + 40), "white")
     for i, k in enumerate(klein):
-        bogen_.paste(k, (10 + (i % 2) * 1290, 10 + (i // 2) * 730))
+        bogen_.paste(k, (10 + (i % 3) * 1290, 10 + (i // 3) * 730))
     bogen_.save(HIER / "Uebersicht.jpg", quality=88)
+    # Die Liste holt das Verteilskript (hoenle-intune, MAC-Wallpaper-Jarvis.sh) – so braucht eine neue Fassung dort keine Änderung
+    (HIER / "dateien.txt").write_text("".join(name + ".png\n" for name, _ in ENTWUERFE), encoding="utf-8")

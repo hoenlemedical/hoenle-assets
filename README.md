@@ -49,6 +49,8 @@ Die Seite zeigt `TeamsRoom-4k.png` (Logo, 3840 × 2160) bildschirmfüllend und l
 ## 05_Mac_Jarvis
 
 Entwürfe für den Hintergrund des Mac Studio (J.A.R.V.I.S.-Rechner), 5120 × 2880, Stand 26.12.2026: die Hintergründe
-aus `01_Mac_Lockscreen`, ergänzt um das Jarvis-Zeichen (Ring, Skala, Segmente wie im App-Symbol). Fünf Fassungen,
+aus `01_Mac_Lockscreen`, ergänzt um das Jarvis-Zeichen (Ring, Skala, Segmente wie im App-Symbol). Neun Fassungen (1–5 auf den Vorlagen, 6–9 mit eigenem Hintergrund aus dem Skript),
 `Uebersicht.jpg` zeigt sie nebeneinander. Erzeugt mit `python3 05_Mac_Jarvis/erzeugen.py` (Pillow, rsvg-convert) –
 die Bilder nicht von Hand nachbessern. Noch keine Fassung ausgewählt.
+Verteilt werden sie nur an den Mac Studio: `hoenle-intune/macos/scripts/MAC-Wallpaper-Jarvis.sh` lädt die Liste der
+Dateien aus `05_Mac_Jarvis/dateien.txt` – wer eine Fassung ergänzt oder streicht, zieht die Liste nach (das Skript schreibt sie).
