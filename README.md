@@ -45,3 +45,10 @@ Die Seite zeigt `TeamsRoom-4k.png` (Logo, 3840 × 2160) bildschirmfüllend und l
   `frame-ancestors`. Ohne den Header zeigt das Gerät „Page not found“.
 - **Deploy:** Ein Push lädt nichts hoch. Geänderte Dateien von Hand auf
   `assets.hoenlemedical.com` (All-Inkl) legen und danach mit `curl -sI` prüfen.
+
+## 05_Mac_Jarvis
+
+Entwürfe für den Hintergrund des Mac Studio (J.A.R.V.I.S.-Rechner), 5120 × 2880, Stand 26.12.2026: die Hintergründe
+aus `01_Mac_Lockscreen`, ergänzt um das Jarvis-Zeichen (Ring, Skala, Segmente wie im App-Symbol). Fünf Fassungen,
+`Uebersicht.jpg` zeigt sie nebeneinander. Erzeugt mit `python3 05_Mac_Jarvis/erzeugen.py` (Pillow, rsvg-convert) –
+die Bilder nicht von Hand nachbessern. Noch keine Fassung ausgewählt.
